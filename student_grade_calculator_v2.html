@@ -712,6 +712,61 @@
       // =========================================================================
       // UI Components
       // =========================================================================
+      // Parses "01-Nov-2026" (or "01-11-2026") into "2026-11-01"; returns null if invalid
+      function parseDisplayDate(text) {
+        const match = /^\s*(\d{1,2})-([A-Za-z]{3}|\d{1,2})-(\d{4})\s*$/.exec(text || "");
+        if (!match) return null;
+        let month = -1;
+        if (/^\d+$/.test(match[2])) {
+          month = Number(match[2]) - 1;
+        } else {
+          month = MONTH_ABBR.findIndex((m) => m.toLowerCase() === match[2].toLowerCase());
+        }
+        if (month < 0) return null;
+        const iso = match[3] + "-" + String(month + 1).padStart(2, "0") + "-" + match[1].padStart(2, "0");
+        return parseISODate(iso) ? iso : null;
+      }
+
+      // Text input that shows and accepts DD-MMM-YYYY, while the value passed to
+      // onChange is always ISO (YYYY-MM-DD) so the rest of the app and the API are unchanged.
+      function DateInput({ id, className, style, value, onChange }) {
+        const [draft, setDraft] = useState(formatDisplayDate(value));
+        const [invalid, setInvalid] = useState(false);
+
+        useEffect(() => {
+          setDraft(formatDisplayDate(value));
+          setInvalid(false);
+        }, [value]);
+
+        return h("input", {
+          id,
+          className,
+          style,
+          type: "text",
+          placeholder: "DD-MMM-YYYY",
+          autoComplete: "off",
+          value: draft,
+          onChange: (e) => {
+            const text = e.target.value;
+            setDraft(text);
+            if (!text.trim()) {
+              setInvalid(false);
+              onChange("");
+              return;
+            }
+            const iso = parseDisplayDate(text);
+            setInvalid(!iso);
+            if (iso) onChange(iso);
+          },
+          onBlur: () => {
+            if (invalid) {
+              setDraft(formatDisplayDate(value));
+              setInvalid(false);
+            }
+          }
+        });
+      }
+
       function Header({ page, onNavigate }) {
         return h("header", { className: "header" },
           h("div", { className: "logo" },
@@ -795,13 +850,12 @@
               )
             ),
             h("label", { className: "field-label", htmlFor: "student-dob" }, "Enter the student's date of birth"),
-            h("input", {
+            h(DateInput, {
               id: "student-dob",
               className: "input",
-              type: "date",
               value: dob,
-              onChange: (e) => {
-                setDob(e.target.value);
+              onChange: (iso) => {
+                setDob(iso);
                 setResult(null);
                 setError("");
               }
@@ -984,13 +1038,12 @@
               ),
               h("div", null,
                 h("label", { className: "section-title", htmlFor: "admin-opening-date", style: { display: "block" } }, "🗓️ School opening date"),
-                h("input", {
+                h(DateInput, {
                   id: "admin-opening-date",
                   className: "input",
                   style: { marginBottom: 0 },
-                  type: "date",
                   value: localOpeningDate,
-                  onChange: (e) => setLocalOpeningDate(e.target.value)
+                  onChange: (iso) => setLocalOpeningDate(iso)
                 })
               )
             )
@@ -1013,24 +1066,16 @@
                   placeholder: "Grade name",
                   onChange: (e) => updateRule(rule._id, "grade", e.target.value)
                 }),
-                h("div", null,
-                  h("input", {
-                    className: "input-compact",
-                    type: "date",
-                    value: rule.start || "",
-                    onChange: (e) => updateRule(rule._id, "start", e.target.value)
-                  }),
-                  rule.start && h("div", { className: "helper-text" }, formatDisplayDate(rule.start))
-                ),
-                h("div", null,
-                  h("input", {
-                    className: "input-compact",
-                    type: "date",
-                    value: rule.end || "",
-                    onChange: (e) => updateRule(rule._id, "end", e.target.value)
-                  }),
-                  rule.end && h("div", { className: "helper-text" }, formatDisplayDate(rule.end))
-                ),
+                h(DateInput, {
+                  className: "input-compact",
+                  value: rule.start || "",
+                  onChange: (iso) => updateRule(rule._id, "start", iso)
+                }),
+                h(DateInput, {
+                  className: "input-compact",
+                  value: rule.end || "",
+                  onChange: (iso) => updateRule(rule._id, "end", iso)
+                }),
                 h("button", {
                   type: "button",
                   className: "btn-delete",
