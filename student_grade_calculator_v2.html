@@ -738,33 +738,91 @@
           setInvalid(false);
         }, [value]);
 
-        return h("input", {
-          id,
-          className,
-          style,
-          type: "text",
-          placeholder: "DD-MMM-YYYY",
-          autoComplete: "off",
-          value: draft,
-          onChange: (e) => {
-            const text = e.target.value;
-            setDraft(text);
-            if (!text.trim()) {
-              setInvalid(false);
-              onChange("");
-              return;
-            }
-            const iso = parseDisplayDate(text);
-            setInvalid(!iso);
-            if (iso) onChange(iso);
-          },
-          onBlur: () => {
-            if (invalid) {
-              setDraft(formatDisplayDate(value));
-              setInvalid(false);
-            }
+        const pickerRef = React.useRef(null);
+
+        function openPicker() {
+          const el = pickerRef.current;
+          if (!el) return;
+          if (typeof el.showPicker === "function") {
+            el.showPicker();
+          } else {
+            el.focus();
+            el.click();
           }
-        });
+        }
+
+        return h("div", { style: { position: "relative" } },
+          h("input", {
+            id,
+            className,
+            style: { paddingRight: "44px", ...(style || {}) },
+            type: "text",
+            placeholder: "DD-MMM-YYYY",
+            autoComplete: "off",
+            value: draft,
+            onChange: (e) => {
+              const text = e.target.value;
+              setDraft(text);
+              if (!text.trim()) {
+                setInvalid(false);
+                onChange("");
+                return;
+              }
+              const iso = parseDisplayDate(text);
+              setInvalid(!iso);
+              if (iso) onChange(iso);
+            },
+            onBlur: () => {
+              if (invalid) {
+                setDraft(formatDisplayDate(value));
+                setInvalid(false);
+              }
+            }
+          }),
+          h("button", {
+            type: "button",
+            title: "Pick a date from calendar",
+            "aria-label": "Pick a date from calendar",
+            onClick: openPicker,
+            style: {
+              position: "absolute",
+              right: "8px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "18px",
+              padding: "2px 4px",
+              lineHeight: 1
+            }
+          }, "📅"),
+          // Hidden native calendar; its value is ISO and is passed up unchanged.
+          h("input", {
+            ref: pickerRef,
+            type: "date",
+            tabIndex: -1,
+            "aria-hidden": "true",
+            value: value || "",
+            onChange: (e) => {
+              const iso = e.target.value;
+              setDraft(formatDisplayDate(iso));
+              setInvalid(false);
+              onChange(iso);
+            },
+            style: {
+              position: "absolute",
+              right: "8px",
+              top: "50%",
+              width: "28px",
+              height: "28px",
+              opacity: 0,
+              pointerEvents: "none",
+              border: 0,
+              padding: 0
+            }
+          })
+        );
       }
 
       function Header({ page, onNavigate }) {
