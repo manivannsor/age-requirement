@@ -118,7 +118,7 @@ input, button { font-family: inherit; }
 .result-banner.ineligible { background: var(--color-warn-bg); border-color: var(--color-warn-border); }
 .badge-circle { width: 43px; height: 43px; border-radius: 50%; background: var(--color-accent); display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 20px; flex-shrink: 0; }
 .result-banner.ineligible .badge-circle { background: #d97706; }
-.grade-name { font-size: 22px; font-weight: 600; color: var(--color-accent-dark); }
+.grade-name { font-size: 22px; font-weight: 600; line-height: 1.35; color: var(--color-accent-dark); }
 .result-banner.ineligible .grade-name { color: var(--color-warn-text); }
 .grade-year { font-size: 14px; color: var(--color-accent-text); margin-top: 2px; }
 .result-banner.ineligible .grade-year { color: var(--color-warn-text); }
@@ -704,7 +704,15 @@ const KHMER_REQUIREMENTS = {
        }
  
        const age = calculateExactAge(dobDate, refDate);
-       const placement = assignGrade(dob, gradeRules, academicYear);
+      const isOver12 = age.yy > 12 || (age.yy === 12 && (age.mm > 0 || age.dd > 0));
+      const placement = isOver12
+        ? {
+            eligible: true,
+            overAge: true,
+            grade: "Student can be applying for upper grade base on the previous grade",
+            year: academicYear
+          }
+        : assignGrade(dob, gradeRules, academicYear);
        const formattedOpening = formatDisplayDate(openingDate);
        if (placement.eligible && formattedOpening) {
          placement.year = academicYear + " • Opening: " + formattedOpening;
@@ -771,21 +779,24 @@ const KHMER_REQUIREMENTS = {
            )
          ),
          h("div", { className: "result-banner" + (result.eligible ? "" : " ineligible") },
-             h("div", { className: "badge-circle", "aria-hidden": "true" }, result.eligible ? "🏫" : "⚠️"),
+            h("div", { className: "badge-circle", "aria-hidden": "true" }, result.overAge ? "🎓" : (result.eligible ? "🏫" : "⚠️")),
              h("div", null,
                h("div", { className: "grade-name" }, result.grade),
                h("div", { className: "grade-year" }, result.year)
              )
            ),
-           result.eligible && h("div", { className: "requirements-section", style: { marginTop: "1.15rem" } },
-             h("p", { className: "section-title" }, [
-              "📋 Required Documents / ",
-              h("span", { className: "khmer-muol" }, KHMER_REQUIREMENTS.sectionTitle.split(" / ")[1])
-            ]),
-             h("ul", { className: "requirements-list", style: { paddingLeft: "1.2rem", margin: 0 } },
-               getRequirements(result.grade).map((req, i) => h("li", { key: i, style: { marginBottom: "6px", lineHeight: 1.6 } }, req))
-             )
-           )
+          (() => {
+            const reqs = result.eligible ? getRequirements(result.grade) : [];
+            return reqs.length > 0 && h("div", { className: "requirements-section", style: { marginTop: "1.15rem" } },
+              h("p", { className: "section-title" }, [
+                "📋 Required Documents / ",
+                h("span", { className: "khmer-muol" }, KHMER_REQUIREMENTS.sectionTitle.split(" / ")[1] || KHMER_REQUIREMENTS.sectionTitle)
+              ]),
+              h("ul", { className: "requirements-list", style: { paddingLeft: "1.2rem", margin: 0 } },
+                reqs.map((req, i) => h("li", { key: i, style: { marginBottom: "6px", lineHeight: 1.6 } }, req))
+              )
+            );
+          })()
          )
        );
      }
