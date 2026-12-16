@@ -536,9 +536,9 @@
       // Configuration & Defaults
       // =========================================================================
       const STORAGE_KEY = "grade_calc_config";
+      const API_CONFIG_URL = "/api/config";
       const DEFAULT_ACADEMIC_YEAR = "Academic Year: 2026-2027";
-      const DEFAULT_OPENING_DATE = "";
-      const ADMIN_CREDS = { username: "admin", password: "Admin@2026" };
+      const DEFAULT_OPENING_DATE = "2026-11-01";
 
       const DEFAULT_RULES = [
         { grade: "Grade 6", start: "", end: "2016-03-10" },
@@ -567,9 +567,26 @@
       }
 
       // =========================================================================
-      // Persistence Helpers (works in standard browsers & Artifact sandboxes)
+      // Persistence Helpers (Vercel shared API with localStorage offline fallback)
       // =========================================================================
       async function loadConfig() {
+        if (window.location.protocol !== "file:") {
+          try {
+            const res = await fetch(API_CONFIG_URL, { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.config) {
+                try {
+                  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.config));
+                } catch (e) { /* ignore storage quota errors */ }
+                return data.config;
+              }
+              return null;
+            }
+          } catch (err) {
+            // Network unreachable — fall back to cached localStorage below
+          }
+        }
         try {
           if (window.storage && typeof window.storage.get === "function") {
             const res = await window.storage.get(STORAGE_KEY);
@@ -582,13 +599,41 @@
         }
       }
 
-      async function saveConfig(config) {
-        const serialized = JSON.stringify(config);
-        if (window.storage && typeof window.storage.set === "function") {
-          await window.storage.set(STORAGE_KEY, serialized);
-          return;
+      async function verifyAdminLogin(username, password) {
+        if (window.location.protocol === "file:") {
+          throw new Error("Admin login requires the hosted website or a server.");
         }
-        window.localStorage.setItem(STORAGE_KEY, serialized);
+        const res = await fetch(API_CONFIG_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "login", username, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Invalid username or password.");
+        }
+        return true;
+      }
+
+      async function saveConfig(config, credentials) {
+        const res = await fetch(API_CONFIG_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: credentials ? credentials.username : "",
+            password: credentials ? credentials.password : "",
+            config
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to save configuration.");
+        }
+        const saved = data.config || config;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (e) { /* ignore storage quota errors */ }
+        return saved;
       }
 
       // =========================================================================
@@ -810,14 +855,19 @@
         const [username, setUsername] = useState("");
         const [password, setPassword] = useState("");
         const [error, setError] = useState("");
+        const [submitting, setSubmitting] = useState(false);
 
-        function handleSubmit(e) {
+        async function handleSubmit(e) {
           e.preventDefault();
-          if (username === ADMIN_CREDS.username && password === ADMIN_CREDS.password) {
-            setError("");
-            onLogin();
-          } else {
-            setError("Invalid username or password.");
+          setError("");
+          setSubmitting(true);
+          try {
+            await verifyAdminLogin(username, password);
+            onLogin({ username, password });
+          } catch (err) {
+            setError(err && err.message ? err.message : "Invalid username or password.");
+          } finally {
+            setSubmitting(false);
           }
         }
 
@@ -844,11 +894,11 @@
             onChange: (e) => setPassword(e.target.value)
           }),
           error && h("div", { className: "alert-error", role: "alert" }, error),
-          h("button", { type: "submit", className: "btn-primary" }, "Sign in")
+          h("button", { type: "submit", className: "btn-primary", disabled: submitting }, submitting ? "Signing in..." : "Sign in")
         );
       }
 
-      function AdminPanel({ academicYear, openingDate, gradeRules, onSave, onSignOut }) {
+      function AdminPanel({ adminUsername, academicYear, openingDate, gradeRules, onSave, onSignOut }) {
         const [localYear, setLocalYear] = useState(academicYear);
         const [localOpeningDate, setLocalOpeningDate] = useState(openingDate);
         const [localRules, setLocalRules] = useState(() => withRuleIds(gradeRules));
@@ -899,7 +949,7 @@
             await onSave(cleanYear, localOpeningDate || "", cleanRules);
             setStatus({ type: "ok", text: "✅ Configuration saved!" });
           } catch (err) {
-            setStatus({ type: "err", text: "❌ Save failed. Please try again." });
+            setStatus({ type: "err", text: "❌ " + (err && err.message ? err.message : "Save failed. Please try again.") });
           } finally {
             setSaving(false);
             setTimeout(() => setStatus({ type: "", text: "" }), 3500);
@@ -908,7 +958,7 @@
 
         return h("div", null,
           h("div", { className: "admin-toolbar" },
-            h("span", { className: "admin-status" }, "✅ Signed in as " + ADMIN_CREDS.username),
+            h("span", { className: "admin-status" }, "✅ Signed in as " + adminUsername),
             h("div", { className: "admin-actions" },
               status.text && h("span", { className: "save-status " + status.type }, status.text),
               h("button", {
@@ -1010,7 +1060,7 @@
         const [openingDate, setOpeningDate] = useState(DEFAULT_OPENING_DATE);
         const [gradeRules, setGradeRules] = useState(DEFAULT_RULES);
         const [loading, setLoading] = useState(true);
-        const [loggedIn, setLoggedIn] = useState(false);
+        const [adminCreds, setAdminCreds] = useState(null);
 
         useEffect(() => {
           let cancelled = false;
@@ -1027,10 +1077,13 @@
         }, []);
 
         async function handleSaveConfig(nextYear, nextOpeningDate, nextRules) {
-          await saveConfig({ academicYear: nextYear, openingDate: nextOpeningDate, gradeRules: nextRules });
-          setAcademicYear(nextYear);
-          setOpeningDate(nextOpeningDate);
-          setGradeRules(nextRules);
+          const saved = await saveConfig(
+            { academicYear: nextYear, openingDate: nextOpeningDate, gradeRules: nextRules },
+            adminCreds
+          );
+          setAcademicYear(saved.academicYear || nextYear);
+          setOpeningDate(typeof saved.openingDate === "string" ? saved.openingDate : nextOpeningDate);
+          setGradeRules(Array.isArray(saved.gradeRules) ? saved.gradeRules : nextRules);
         }
 
         if (loading) {
@@ -1041,13 +1094,14 @@
           h(Header, { page, onNavigate: setPage }),
           h("main", { className: "main" },
             page === "user" && h(StudentCalculator, { academicYear, openingDate, gradeRules }),
-            page === "admin" && !loggedIn && h(AdminLogin, { onLogin: () => setLoggedIn(true) }),
-            page === "admin" && loggedIn && h(AdminPanel, {
+            page === "admin" && !adminCreds && h(AdminLogin, { onLogin: (creds) => setAdminCreds(creds) }),
+            page === "admin" && adminCreds && h(AdminPanel, {
+              adminUsername: adminCreds.username,
               academicYear,
               openingDate,
               gradeRules,
               onSave: handleSaveConfig,
-              onSignOut: () => setLoggedIn(false)
+              onSignOut: () => setAdminCreds(null)
             })
           )
         );
