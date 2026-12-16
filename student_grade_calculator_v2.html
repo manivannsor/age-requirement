@@ -1013,18 +1013,24 @@
                   placeholder: "Grade name",
                   onChange: (e) => updateRule(rule._id, "grade", e.target.value)
                 }),
-                h("input", {
-                  className: "input-compact",
-                  type: "date",
-                  value: rule.start || "",
-                  onChange: (e) => updateRule(rule._id, "start", e.target.value)
-                }),
-                h("input", {
-                  className: "input-compact",
-                  type: "date",
-                  value: rule.end || "",
-                  onChange: (e) => updateRule(rule._id, "end", e.target.value)
-                }),
+                h("div", null,
+                  h("input", {
+                    className: "input-compact",
+                    type: "date",
+                    value: rule.start || "",
+                    onChange: (e) => updateRule(rule._id, "start", e.target.value)
+                  }),
+                  rule.start && h("div", { className: "helper-text" }, formatDisplayDate(rule.start))
+                ),
+                h("div", null,
+                  h("input", {
+                    className: "input-compact",
+                    type: "date",
+                    value: rule.end || "",
+                    onChange: (e) => updateRule(rule._id, "end", e.target.value)
+                  }),
+                  rule.end && h("div", { className: "helper-text" }, formatDisplayDate(rule.end))
+                ),
                 h("button", {
                   type: "button",
                   className: "btn-delete",
