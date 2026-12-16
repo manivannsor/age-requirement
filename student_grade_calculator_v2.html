@@ -615,7 +615,40 @@ input, button { font-family: inherit; }
      );
    }
  
-   function StudentCalculator({ academicYear, openingDate, gradeRules }) {
+   function getRequirements(grade) {
+   const nurseryToK3 = ['Nursery', 'K1', 'K2', 'K3'];
+   const grade1To4 = ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4'];
+   const grade5To6 = ['Grade 5', 'Grade 6'];
+   
+   if (nurseryToK3.includes(grade)) {
+     return [
+       'ត្រាះយុយ្ក្កសាយះយ្ (Meet the legal age requirement)',
+       'ស្កងស្ករាយះយ្ក្រាះយុ (The original copy of their birth certificate)',
+       'ធ្សំយ្ (Test sitting)'
+     ];
+   }
+   if (grade1To4.includes(grade)) {
+     return [
+       'ត្រាះយុយ្ក្កសាយះយ្ (Meet the legal age requirement)',
+       'សានុំស្រាំស្រាស្រាស្ (Score Book)',
+       'ស្កងស្ករាយះយ្ក្រាះយុ (The original copy of their birth certificate)',
+       'ល្កិំស្រះស្រ្ក្ រ្សំស្ក្កះស្ក្ ត្យ្ (Transfer Certificate, Except for Grade 1)',
+       'ធ្សំយ្ (Test sitting)'
+     ];
+   }
+   if (grade5To6.includes(grade)) {
+     return [
+       'ត្រាះយុយ្ក្កសាយះយ្ (Meet the legal age requirement)',
+       'សានុំស្រ្ក្ស្រះស្ (Transcript Book)',
+       'ស្កងស្ករាយះយ្ក្រាះយុ (The original copy of their birth certificate)',
+       'ល្កិំស្រះស្រ្ក្កះស្ក្ (Transfer Certificate)',
+       'ធ្សំយ្ (Test sitting)'
+     ];
+   }
+   return [];
+ }
+ 
+ function StudentCalculator({ academicYear, openingDate, gradeRules }) {
      const [dob, setDob] = useState("");
      const [result, setResult] = useState(null);
      const [error, setError] = useState("");
@@ -719,15 +752,21 @@ input, button { font-family: inherit; }
            )
          ),
          h("div", { className: "result-banner" + (result.eligible ? "" : " ineligible") },
-           h("div", { className: "badge-circle", "aria-hidden": "true" }, result.eligible ? "🏫" : "⚠️"),
-           h("div", null,
-             h("div", { className: "grade-name" }, result.grade),
-             h("div", { className: "grade-year" }, result.year)
+             h("div", { className: "badge-circle", "aria-hidden": "true" }, result.eligible ? "🏫" : "⚠️"),
+             h("div", null,
+               h("div", { className: "grade-name" }, result.grade),
+               h("div", { className: "grade-year" }, result.year)
+             )
+           ),
+           result.eligible && h("div", { className: "requirements-section", style: { marginTop: "1.15rem" } },
+             h("p", { className: "section-title" }, "📋 Required Documents"),
+             h("ul", { className: "requirements-list", style: { paddingLeft: "1.2rem", margin: 0 } },
+               getRequirements(result.grade).map((req, i) => h("li", { key: i, style: { marginBottom: "6px", lineHeight: 1.6 } }, req))
+             )
            )
          )
-       )
-     );
-   }
+       );
+     }
  
    function AdminLogin({ onLogin }) {
      const [username, setUsername] = useState("");
