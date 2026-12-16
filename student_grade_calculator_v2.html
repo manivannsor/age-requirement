@@ -141,6 +141,29 @@ input, button { font-family: inherit; }
    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
    <script>
+const KHMER_REQUIREMENTS = {
+  nurseryToK3: [
+    'ត្រូវមានអាយុត្រឹមតាមច្បាប់រដ្ឋ (Meet the legal age requirement)',
+    'សេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើតច្បាប់ដើម (The original copy of their birth certificate)',
+    'ធ្វើតេស្ត (Test sitting)'
+  ],
+  grade1To4: [
+    'ត្រូវមានអាយុត្រឹមតាមច្បាប់រដ្ឋ (Meet the legal age requirement)',
+    'សៀវភៅតាមដានការសិក្សា (Score Book)',
+    'សេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើតច្បាប់ដើម (The original copy of their birth certificate)',
+    'លិខិតផ្ទេរពីសាលាមួយទៀត លើកលែងថ្នាក់ទី១ (Transfer Certificate, Except for Grade 1)',
+    'ធ្វើតេស្ត (Test sitting)'
+  ],
+  grade5To6: [
+    'ត្រូវមានអាយុត្រឹមតាមច្បាប់រដ្ឋ (Meet the legal age requirement)',
+    'សៀវភៅសិក្ខាគារិក (Transcript Book)',
+    'សេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើតច្បាប់ដើម (The original copy of their birth certificate)',
+    'លិខិតផ្ទេរពីសាលាមួយទៀត (Transfer Certificate)',
+    'ធ្វើតេស្ត (Test sitting)'
+  ],
+  sectionTitle: 'ឯកសារតម្រូវ'
+};
+
   // =========================================================================
  // Student Grade Calculator - JavaScript Application Logic
  // =========================================================================
@@ -621,29 +644,13 @@ input, button { font-family: inherit; }
    const grade5To6 = ['Grade 5', 'Grade 6'];
    
    if (nurseryToK3.includes(grade)) {
-     return [
-       '\u178f\u17d2\u179a\u17bc\u179c\u1798\u17b6\u1793\u17a2\u17b6\u1799\u17bb\u178f\u17d2\u179a\u17b9\u1798\u178f\u17b6\u1798\u1785\u17d2\u1794\u17b6\u1794\u17cb\u179a\u178a\u17d2\u178b (Meet the legal age requirement)',
-       '\u179f\u17c1\u1785\u1780\u17d2\u178f\u17b8\u1785\u1798\u17d2\u179b\u1784\u179f\u17c6\u1794\u17bb\u178f\u17d2\u179a\u1794\u1789\u17d2\u1787\u17b6\u1780\u17cb\u1780\u17c6\u178e\u17be\u178f\u1785\u17d2\u1794\u17b6\u1794\u17cb\u178a\u17be\u1798 (The original copy of their birth certificate)',
-       '\u1792\u17d2\u179c\u17be\u178f\u17c1\u179f\u17d2\u178f (Test sitting)'
-     ];
+     return KHMER_REQUIREMENTS.nurseryToK3;
    }
    if (grade1To4.includes(grade)) {
-     return [
-       '\u178f\u17d2\u179a\u17bc\u179c\u1798\u17b6\u1793\u17a2\u17b6\u1799\u17bb\u178f\u17d2\u179a\u17b9\u1798\u178f\u17b6\u1798\u1785\u17d2\u1794\u17b6\u1794\u17cb\u179a\u178a\u17d2\u178b (Meet the legal age requirement)',
-       '\u179f\u17c0\u179c\u1797\u17c5\u178f\u17b6\u1798\u178a\u17b6\u1793\u1780\u17b6\u179a\u179f\u17b7\u1780\u17d2\u179f\u17b6 (Score Book)',
-       '\u179f\u17c1\u1785\u1780\u17d2\u178f\u17b8\u1785\u1798\u17d2\u179b\u1784\u179f\u17c6\u1794\u17bb\u178f\u17d2\u179a\u1794\u1789\u17d2\u1787\u17b6\u1780\u17cb\u1780\u17c6\u178e\u17be\u178f\u1785\u17d2\u1794\u17b6\u1794\u17cb\u178a\u17be\u1798 (The original copy of their birth certificate)',
-       '\u179b\u17b7\u1781\u17b7\u178f\u1795\u17d2\u1791\u17c1\u179a\u1796\u17b8\u179f\u17b6\u179b\u17b6\u1798\u17bd\u1799\u1791\u17c0\u178f \u179b\u17be\u1780\u179b\u17c2\u1784\u1790\u17d2\u1793\u17b6\u1780\u17cb\u1791\u17b8\u17e1 (Transfer Certificate, Except for Grade 1)',
-       '\u1792\u17d2\u179c\u17be\u178f\u17c1\u179f\u17d2\u178f (Test sitting)'
-     ];
+     return KHMER_REQUIREMENTS.grade1To4;
    }
    if (grade5To6.includes(grade)) {
-     return [
-       '\u178f\u17d2\u179a\u17bc\u179c\u1798\u17b6\u1793\u17a2\u17b6\u1799\u17bb\u178f\u17d2\u179a\u17b9\u1798\u178f\u17b6\u1798\u1785\u17d2\u1794\u17b6\u1794\u17cb\u179a\u178a\u17d2\u178b (Meet the legal age requirement)',
-       '\u179f\u17c0\u179c\u1797\u17c5\u179f\u17b7\u1780\u17d2\u1781\u17b6\u1782\u17b6\u179a\u17b7\u1780 (Transcript Book)',
-       '\u179f\u17c1\u1785\u1780\u17d2\u178f\u17b8\u1785\u1798\u17d2\u179b\u1784\u179f\u17c6\u1794\u17bb\u178f\u17d2\u179a\u1794\u1789\u17d2\u1787\u17b6\u1780\u17cb\u1780\u17c6\u178e\u17be\u178f\u1785\u17d2\u1794\u17b6\u1794\u17cb\u178a\u17be\u1798 (The original copy of their birth certificate)',
-       '\u179b\u17b7\u1781\u17b7\u178f\u1795\u17d2\u1791\u17c1\u179a\u1796\u17b8\u179f\u17b6\u179b\u17b6\u1798\u17bd\u1799\u1791\u17c0\u178f (Transfer Certificate)',
-       '\u1792\u17d2\u179c\u17be\u178f\u17c1\u179f\u17d2\u178f (Test sitting)'
-     ];
+     return KHMER_REQUIREMENTS.grade5To6;
    }
    return [];
  }
@@ -759,7 +766,7 @@ input, button { font-family: inherit; }
              )
            ),
            result.eligible && h("div", { className: "requirements-section", style: { marginTop: "1.15rem" } },
-             h("p", { className: "section-title" }, "📋 Required Documents / \u17af\u1780\u179f\u17b6\u179a\u178f\u1798\u17d2\u179a\u17bc\u179c"),
+             h("p", { className: "section-title" }, KHMER_REQUIREMENTS.sectionTitle),
              h("ul", { className: "requirements-list", style: { paddingLeft: "1.2rem", margin: 0 } },
                getRequirements(result.grade).map((req, i) => h("li", { key: i, style: { marginBottom: "6px", lineHeight: 1.6 } }, req))
              )
