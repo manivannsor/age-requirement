@@ -639,10 +639,13 @@
         return date;
       }
 
+      const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      // Formats "2026-11-01" as "01-Nov-2026"
       function formatDisplayDate(isoStr) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
         const [y, m, d] = isoStr.split("-");
-        return d + "-" + m + "-" + y;
+        return d + "-" + MONTH_ABBR[Number(m) - 1] + "-" + y;
       }
 
       function calculateExactAge(dobDate, refDate) {
