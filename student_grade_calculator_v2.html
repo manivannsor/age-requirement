@@ -569,34 +569,20 @@
       // =========================================================================
       // Persistence Helpers (Vercel shared API with localStorage offline fallback)
       // =========================================================================
+      // Always read the shared config from the server so every visitor sees the
+      // latest Admin settings. Returns null only when no config has been saved yet.
+      // Local browser storage is intentionally NOT used here, because it can hold
+      // stale values from an earlier session and show them instead of the Admin's settings.
       async function loadConfig() {
-        if (window.location.protocol !== "file:") {
-          try {
-            const res = await fetch(API_CONFIG_URL, { cache: "no-store" });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.config) {
-                try {
-                  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.config));
-                } catch (e) { /* ignore storage quota errors */ }
-                return data.config;
-              }
-              return null;
-            }
-          } catch (err) {
-            // Network unreachable — fall back to cached localStorage below
-          }
+        if (window.location.protocol === "file:") {
+          return null; // no server available when opened directly from disk
         }
-        try {
-          if (window.storage && typeof window.storage.get === "function") {
-            const res = await window.storage.get(STORAGE_KEY);
-            if (res && res.value) return JSON.parse(res.value);
-          }
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (err) {
-          return null;
+        const res = await fetch(API_CONFIG_URL, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error("Could not load the saved configuration (server status " + res.status + ").");
         }
+        const data = await res.json();
+        return data && data.config ? data.config : null;
       }
 
       async function verifyAdminLogin(username, password) {
@@ -1060,16 +1046,21 @@
         const [openingDate, setOpeningDate] = useState(DEFAULT_OPENING_DATE);
         const [gradeRules, setGradeRules] = useState(DEFAULT_RULES);
         const [loading, setLoading] = useState(true);
+        const [loadError, setLoadError] = useState("");
         const [adminCreds, setAdminCreds] = useState(null);
 
         useEffect(() => {
           let cancelled = false;
           (async () => {
-            const saved = await loadConfig();
-            if (!cancelled && saved) {
-              if (saved.academicYear) setAcademicYear(saved.academicYear);
-              if (typeof saved.openingDate === "string") setOpeningDate(saved.openingDate);
-              if (Array.isArray(saved.gradeRules)) setGradeRules(saved.gradeRules);
+            try {
+              const saved = await loadConfig();
+              if (!cancelled && saved) {
+                if (saved.academicYear) setAcademicYear(saved.academicYear);
+                if (typeof saved.openingDate === "string") setOpeningDate(saved.openingDate);
+                if (Array.isArray(saved.gradeRules)) setGradeRules(saved.gradeRules);
+              }
+            } catch (err) {
+              if (!cancelled) setLoadError(err && err.message ? err.message : "Could not load the saved configuration.");
             }
             if (!cancelled) setLoading(false);
           })();
@@ -1088,6 +1079,17 @@
 
         if (loading) {
           return h("div", { className: "loading-wrap" }, "Loading saved configuration...");
+        }
+
+        if (loadError) {
+          return h("div", { className: "app" },
+            h(Header, { page, onNavigate: setPage }),
+            h("main", { className: "main" },
+              h("div", { className: "alert-error", role: "alert" },
+                "❌ " + loadError + " Please reload the page. The calculator is disabled until the saved settings can be loaded."
+              )
+            )
+          );
         }
 
         return h("div", { className: "app" },
