@@ -760,6 +760,7 @@
             placeholder: "DD-MMM-YYYY",
             autoComplete: "off",
             value: draft,
+            onClick: openPicker,
             onChange: (e) => {
               const text = e.target.value;
               setDraft(text);
