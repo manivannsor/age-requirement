@@ -8,7 +8,8 @@
    <style>
  :root {
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-khmer: "Khmer OS Muol Light", "Khmer OS", "Noto Sans Khmer", system-ui, sans-serif;
+  --font-khmer: "Khmer OS Siemreap", "Khmer OS", "Noto Sans Khmer", system-ui, sans-serif;
+  --font-khmer-muol: "Khmer OS Muol Light", "Khmer OS", "Noto Sans Khmer", system-ui, sans-serif;
   --color-bg-page: #f5f7f9;
   --color-bg-card: #ffffff;
   --color-bg-subtle: #f3f5f7;
@@ -99,6 +100,12 @@ input, button { font-family: inherit; }
 .alert-success { padding: 11px 14px; background: var(--color-accent-bg); border: 1px solid var(--color-accent-border); border-radius: 9px; color: var(--color-accent-text); font-size: 14px; margin-bottom: 1rem; }
 .alert-warning { padding: 11px 14px; background: var(--color-warn-bg); border: 1px solid var(--color-warn-border); border-radius: 9px; color: var(--color-warn-text); font-size: 14px; margin-bottom: 1rem; }
 .input-error { border-color: var(--color-danger-text) !important; box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15) !important; }
+ .requirements-section { font-family: var(--font-khmer); }
+ .requirements-section .section-title { font-family: var(--font-khmer); }
+ .requirements-list { font-family: var(--font-khmer); }
+ .requirements-list li { font-family: var(--font-khmer); }
+ .khmer-muol { font-family: var(--font-khmer-muol); }
+ 
  .requirements-section { font-family: var(--font-khmer); }
  .requirements-section .section-title { font-family: var(--font-khmer); }
  .requirements-list { font-family: var(--font-khmer); }
@@ -771,7 +778,10 @@ const KHMER_REQUIREMENTS = {
              )
            ),
            result.eligible && h("div", { className: "requirements-section", style: { marginTop: "1.15rem" } },
-             h("p", { className: "section-title" }, KHMER_REQUIREMENTS.sectionTitle),
+             h("p", { className: "section-title" }, [
+              "📋 Required Documents / ",
+              h("span", { className: "khmer-muol" }, KHMER_REQUIREMENTS.sectionTitle.split(" / ")[1])
+            ]),
              h("ul", { className: "requirements-list", style: { paddingLeft: "1.2rem", margin: 0 } },
                getRequirements(result.grade).map((req, i) => h("li", { key: i, style: { marginBottom: "6px", lineHeight: 1.6 } }, req))
              )
