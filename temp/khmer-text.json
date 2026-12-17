@@ -1,0 +1,22 @@
+{
+  "nurseryToK3": [
+    "ត្រូវមានអាយុត្រឹមត្រូវតាមច្បាប់រដ្ឋ (Meet the legal age requirement)",
+    "សេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើតច្បាប់ដើម (The original copy of their birth certificate)",
+    "ធ្វើតេស្ត (Test sitting)"
+  ],
+  "grade1To4": [
+    "ត្រូវមានអាយុត្រឹមត្រូវតាមច្បាប់រដ្ឋ (Meet the legal age requirement)",
+    "សៀវភៅតាមដានការសិក្សា ( Score Book)",
+    "សេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើតច្បាប់ដើម (The original copy of their birth certificate)",
+    "លិខិតផ្ទេរពីសាលាមួយទៀត លើកលែងថ្នាក់ទី១ (Transfer Certificate, Except for Grade 1)",
+    "ធ្វើតេស្ត (Test sitting)"
+  ],
+  "grade5To6": [
+    "ត្រូវមានអាយុត្រឹមត្រូវតាមច្បាប់រដ្ឋ (Meet the legal age requirement)",
+    "សៀវភៅសិក្ខាគារិក (Transcript Book)",
+    "សេចក្តីចម្លងសំបុត្របញ្ជាក់កំណើតច្បាប់ដើម (The original copy of their birth certificate)",
+    "លិខិតផ្ទេរពីសាលាមួយទៀត (Transfer Certificate)",
+    "ធ្វើតេស្ត (Test sitting)"
+  ],
+  "sectionTitle": "📄 Required Documents / ឯកសារតម្រូវ"
+}
