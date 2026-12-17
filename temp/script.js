@@ -397,6 +397,33 @@
            }
          }
        }),
+	   // Visible calendar button - single trigger that works on all devices
+      h("button", {
+        type: "button",
+        className: "calendar-btn",
+        onClick: openPicker,
+        "aria-label": "Open date picker",
+        title: "Open date picker",
+        style: {
+          position: "absolute",
+          right: "8px",
+          top: "50%",
+          transform: "translateY(-50%)",
+          width: "32px",
+          height: "32px",
+          border: "1px solid var(--color-border-input)",
+          borderRadius: "8px",
+          background: "var(--color-bg-card)",
+          color: "var(--color-text-primary)",
+          fontSize: "16px",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 10,
+          padding: 0
+        }
+      }, "📅"),
      // Single calendar trigger: hidden native date input below (tappable on all devices including iPhone)
        // Hidden native calendar; its value is ISO and is passed up unchanged.
        h("input", {
