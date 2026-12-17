@@ -429,7 +429,7 @@
        // Hidden native calendar; its value is ISO and is passed up unchanged.
        h("input", {
          ref: pickerRef,
-         type: "date",
+         type: "button",
          tabIndex: -1,
          "aria-hidden": "true",
          value: value || "",
