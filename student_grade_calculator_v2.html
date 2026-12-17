@@ -568,7 +568,11 @@ const KHMER_REQUIREMENTS = {
        const el = pickerRef.current;
        if (!el) return;
        try {
-         el.click(); // Click the hidden date input to open the native picker (works on iPhone/iOS Safari)
+        if (typeof el.showPicker === "function") {
+          el.showPicker(); // Modern browsers: show native date picker directly
+        } else {
+          el.click(); // Fallback for older browsers
+        }
        } catch (err) {
          // Browser refused to open the picker; typing still works.
        }
