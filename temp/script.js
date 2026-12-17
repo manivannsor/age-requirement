@@ -415,9 +415,9 @@
          style: {
            position: "absolute",
            right: "8px",
-           top: "50%",
-           width: "28px",
-           height: "28px",
+           top: "40%",
+           width: "32px",
+           height: "32px",
           opacity: 0,
            pointerEvents: "auto",
            border: 0,
@@ -425,8 +425,8 @@
          }
        })
      );
-   }
-  // Visible calendar button - single trigger that works on all devices
+	 
+	   // Visible calendar button - single trigger that works on all devices
       h("button", {
         type: "button",
         className: "calendar-btn",
@@ -454,6 +454,8 @@
         }
       }, "📅"),
 	  
+   }
+
    function Header({ page, onNavigate, theme, onToggleTheme }) {
      return h("header", { className: "header" },
        h("div", { className: "logo" },
