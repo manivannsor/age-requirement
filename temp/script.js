@@ -429,7 +429,7 @@
    function Header({ page, onNavigate, theme, onToggleTheme }) {
      return h("header", { className: "header" },
        h("div", { className: "logo" },
-         h("div", { className: "logo-box", "aria-hidden": "true" }, "🎓"),
+          h("img", { src: "Logo WIS.png", alt: "WIS Logo", style: { width: "30px", height: "30px", objectFit: "contain", borderRadius: "8px" } }),
          h("span", null, "Age Calculator")
        ),
        h("nav", { className: "nav", "aria-label": "Main navigation" },

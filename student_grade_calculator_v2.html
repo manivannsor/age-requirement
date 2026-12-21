@@ -88,37 +88,40 @@ input, button { font-family: inherit; }
 .calendar-trigger {
   position: absolute;
   right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--color-border-input);
-  background: var(--color-bg-card);
-  color: var(--color-text-secondary);
-  border-radius: 8px;
+  top: 20%;
+  transform: translateY(-20%);
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(29, 158, 117, 0.25);
+  background: linear-gradient(135deg, var(--color-bg-card) 0%, var(--color-accent-bg) 100%);
+  color: var(--color-accent);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   pointer-events: auto;
   z-index: 3;
   margin: 0;
   padding: 0;
-  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  box-shadow: 0 3px 10px rgba(29, 158, 117, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .calendar-trigger:hover {
   border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: var(--color-accent-bg);
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover, #12825d) 100%);
+  box-shadow: 0 5px 16px rgba(29, 158, 117, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-20%) translateY(-2px);
 }
 .calendar-trigger:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.3);
+  box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.3), 0 5px 16px rgba(29, 158, 117, 0.3);
 }
 .calendar-trigger:active {
-  transform: translateY(-50%) scale(0.95);
+  transform: translateY(-20%) translateY(0) scale(0.96);
 }
 .btn-primary { width: 100%; padding: 12px 18px; border-radius: 9px; border: none; background: var(--color-accent); color: #ffffff; font-weight: 500; font-size: 16px; cursor: pointer; transition: background-color 0.15s, opacity 0.15s; }
 .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); }
@@ -631,12 +634,12 @@ const KHMER_REQUIREMENTS = {
          },
          style: {
            position: "absolute",
-          right: "10px",
-          top: "50%",
-          transform: "translateY(-50%)",
-          width: "34px",
-          height: "34px",
-          opacity: 0,
+           right: "12px",
+           top: "20%",
+           transform: "translateY(-20%)",
+           width: "38px",
+           height: "38px",
+           opacity: 0,
            pointerEvents: "auto",
            border: 0,
            padding: 0
@@ -663,7 +666,7 @@ const KHMER_REQUIREMENTS = {
    function Header({ page, onNavigate, theme, onToggleTheme }) {
      return h("header", { className: "header" },
        h("div", { className: "logo" },
-         h("div", { className: "logo-box", "aria-hidden": "true" }, "🎓"),
+          h("img", { src: "Logo WIS.png", alt: "WIS Logo", style: { width: "30px", height: "30px", objectFit: "contain", borderRadius: "8px" } }),
          h("span", null, "Age Calculator")
        ),
        h("nav", { className: "nav", "aria-label": "Main navigation" },
